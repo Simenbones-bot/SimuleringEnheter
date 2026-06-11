@@ -22,12 +22,12 @@ export default function LoginScreen({ onLogin }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="text-5xl mb-3">🚐</div>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-600 flex items-center justify-center text-4xl shadow-lg shadow-blue-900/50">🚐</div>
           <h1 className="text-2xl font-bold text-white">Varebil-simulator</h1>
-          <p className="text-gray-400 text-sm mt-1">Logg inn for å fortsette</p>
+          <p className="text-slate-400 text-sm mt-1">Planlegg og simuler varebil-avdelinger</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-2xl p-6">

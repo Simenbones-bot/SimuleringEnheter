@@ -59,14 +59,19 @@ export default function DepartmentView({ department, onUpdateDepartment }) {
     <div className="flex flex-col flex-1 overflow-hidden">
       {/* Toolbar */}
       <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-white shrink-0">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-800">{department.name}</h2>
-          <p className="text-xs text-gray-500">
-            {department.vehicles.length} bil{department.vehicles.length !== 1 ? 'er' : ''} · {totalTrips} kjøring{totalTrips !== 1 ? 'er' : ''}
-          </p>
+        <div className="flex items-center gap-3 min-w-0">
+          <h2 className="text-lg font-semibold text-gray-800 truncate">{department.name}</h2>
+          <div className="hidden md:flex items-center gap-1.5 shrink-0">
+            <span className="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2.5 py-1">
+              🚐 {department.vehicles.length} bil{department.vehicles.length !== 1 ? 'er' : ''}
+            </span>
+            <span className="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2.5 py-1">
+              📋 {totalTrips} kjøring{totalTrips !== 1 ? 'er' : ''}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           {/* Legend */}
           <div className="hidden sm:flex items-center gap-3 mr-2">
             {TRIP_TYPES.map(t => (
@@ -84,7 +89,7 @@ export default function DepartmentView({ department, onUpdateDepartment }) {
           </button>
           <button
             onClick={() => setVehicleModal({ vehicle: null })}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
           >
             + Legg til bil
           </button>
@@ -93,6 +98,7 @@ export default function DepartmentView({ department, onUpdateDepartment }) {
 
       <Timeline
         vehicles={department.vehicles}
+        onAddVehicle={() => setVehicleModal({ vehicle: null })}
         onAddTrip={vehicle => setTripModal({ vehicle, trip: null })}
         onEditTrip={(vehicle, trip) => setTripModal({ vehicle, trip })}
         onEditVehicle={vehicle => setVehicleModal({ vehicle })}
