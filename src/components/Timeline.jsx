@@ -21,11 +21,11 @@ function Tooltip({ trip, style }) {
   )
 }
 
-function TripBlock({ trip, dayKey }) {
+function TripBlock({ trip, dayKey, onEdit }) {
   const [hovering, setHovering] = useState(false)
   const [pos, setPos] = useState({ x: 0, y: 0 })
 
-  if (!trip.days.includes(dayKey)) return null
+  if (!trip.days?.includes(dayKey)) return null
 
   const startMin = timeToMinutes(trip.start)
   const endMin = timeToMinutes(trip.end)
@@ -48,6 +48,8 @@ function TripBlock({ trip, dayKey }) {
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       onMouseMove={handleMouseMove}
+      onClick={() => onEdit(trip)}
+      title="Klikk for å redigere"
     >
       <span className="px-1 text-white text-xs font-medium truncate block leading-5 select-none">
         {trip.customerName || trip.start}
@@ -59,24 +61,28 @@ function TripBlock({ trip, dayKey }) {
   )
 }
 
-function DayCell({ vehicle, dayKey, onAddTrip }) {
+function DayCell({ vehicle, dayKey, onEditTrip }) {
   return (
     <div className="day-cell relative border-r border-gray-200 h-10 bg-white hover:bg-blue-50/30 transition-colors group">
       {vehicle.trips.map(trip => (
-        <TripBlock key={trip.id} trip={trip} dayKey={dayKey} />
+        <TripBlock key={trip.id} trip={trip} dayKey={dayKey} onEdit={trip => onEditTrip(vehicle, trip)} />
       ))}
     </div>
   )
 }
 
-function VehicleRow({ vehicle, onAddTrip, onDeleteVehicle }) {
+function VehicleRow({ vehicle, onAddTrip, onEditTrip, onEditVehicle, onDeleteVehicle }) {
   return (
     <div className="flex border-b border-gray-200 hover:bg-gray-50/50">
       <div
         className="shrink-0 flex items-center gap-2 px-3 border-r border-gray-200 bg-gray-50"
         style={{ width: LABEL_COL }}
       >
-        <div className="flex-1 min-w-0">
+        <div
+          className="flex-1 min-w-0 cursor-pointer"
+          onClick={() => onEditVehicle(vehicle)}
+          title="Klikk for å redigere bilen"
+        >
           <div className="text-xs font-semibold text-gray-800 truncate">{vehicle.reg}</div>
           <div className="text-xs text-gray-500 truncate">{vehicle.model}</div>
         </div>
@@ -89,7 +95,7 @@ function VehicleRow({ vehicle, onAddTrip, onDeleteVehicle }) {
             +
           </button>
           <button
-            onClick={() => onDeleteVehicle(vehicle.id)}
+            onClick={() => onDeleteVehicle(vehicle)}
             title="Slett bil"
             className="w-5 h-5 flex items-center justify-center bg-gray-200 hover:bg-red-500 hover:text-white text-gray-500 rounded text-xs transition-colors"
           >
@@ -99,14 +105,14 @@ function VehicleRow({ vehicle, onAddTrip, onDeleteVehicle }) {
       </div>
       <div className="flex-1 grid" style={{ gridTemplateColumns: 'repeat(7, 1fr)' }}>
         {DAYS.map(day => (
-          <DayCell key={day.key} vehicle={vehicle} dayKey={day.key} onAddTrip={onAddTrip} />
+          <DayCell key={day.key} vehicle={vehicle} dayKey={day.key} onEditTrip={onEditTrip} />
         ))}
       </div>
     </div>
   )
 }
 
-export default function Timeline({ vehicles, onAddTrip, onDeleteVehicle }) {
+export default function Timeline({ vehicles, onAddTrip, onEditTrip, onEditVehicle, onDeleteVehicle }) {
   return (
     <div className="flex-1 overflow-x-auto overflow-y-auto">
       <div className="min-w-[900px]">
@@ -162,6 +168,8 @@ export default function Timeline({ vehicles, onAddTrip, onDeleteVehicle }) {
               key={v.id}
               vehicle={v}
               onAddTrip={onAddTrip}
+              onEditTrip={onEditTrip}
+              onEditVehicle={onEditVehicle}
               onDeleteVehicle={onDeleteVehicle}
             />
           ))

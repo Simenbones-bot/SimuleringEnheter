@@ -13,11 +13,6 @@ export const TRIP_TYPES = [
   { value: 'annet', label: 'Annet', color: 'bg-orange-500' },
 ]
 
-export function getTripColor(type) {
-  const found = TRIP_TYPES.find(t => t.value === type)
-  return found ? found.color : 'bg-gray-500'
-}
-
 export function getTripColorHex(type) {
   const map = {
     fast_rute: '#a855f7',
@@ -33,10 +28,6 @@ export function timeToMinutes(time) {
 
 export function minutesToPercent(minutes) {
   return (minutes / (24 * 60)) * 100
-}
-
-export function formatTime(time) {
-  return time
 }
 
 export function generateId() {

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { DAYS, TRIP_TYPES, generateId } from '../utils/timeUtils'
 
-export default function AddTripModal({ vehicle, onClose, onAdd }) {
-  const [type, setType] = useState('fast_rute')
-  const [customerName, setCustomerName] = useState('')
-  const [km, setKm] = useState('')
-  const [revenuePerHour, setRevenuePerHour] = useState('')
-  const [start, setStart] = useState('08:00')
-  const [end, setEnd] = useState('09:00')
-  const [selectedDays, setSelectedDays] = useState([])
-  const [staffing, setStaffing] = useState('enkelt')
+export default function AddTripModal({ vehicle, trip, onClose, onSave, onDelete }) {
+  const editing = !!trip
+  const [type, setType] = useState(trip?.type ?? 'fast_rute')
+  const [customerName, setCustomerName] = useState(trip?.customerName ?? '')
+  const [km, setKm] = useState(trip?.km != null ? String(trip.km) : '')
+  const [revenuePerHour, setRevenuePerHour] = useState(trip?.revenuePerHour != null ? String(trip.revenuePerHour) : '')
+  const [start, setStart] = useState(trip?.start ?? '08:00')
+  const [end, setEnd] = useState(trip?.end ?? '09:00')
+  const [selectedDays, setSelectedDays] = useState(trip?.days ?? [])
+  const [staffing, setStaffing] = useState(trip?.staffing ?? 'enkelt')
   const [error, setError] = useState('')
 
   function toggleDay(key) {
@@ -28,8 +29,8 @@ export default function AddTripModal({ vehicle, onClose, onAdd }) {
       setError('Sluttidspunkt må være etter starttidspunkt')
       return
     }
-    onAdd({
-      id: generateId(),
+    onSave({
+      id: trip?.id ?? generateId(),
       type,
       customerName: customerName.trim() || null,
       km: km ? parseFloat(km) : null,
@@ -49,7 +50,7 @@ export default function AddTripModal({ vehicle, onClose, onAdd }) {
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-5 border-b sticky top-0 bg-white">
           <div>
-            <h2 className="text-lg font-semibold text-gray-800">Legg til kjøring</h2>
+            <h2 className="text-lg font-semibold text-gray-800">{editing ? 'Rediger kjøring' : 'Legg til kjøring'}</h2>
             <p className="text-sm text-gray-500">{vehicle.reg} – {vehicle.model}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
@@ -167,6 +168,20 @@ export default function AddTripModal({ vehicle, onClose, onAdd }) {
           </div>
 
           <div className="flex gap-3 pt-2">
+            {editing && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirm('Slett denne kjøringen?')) {
+                    onDelete(trip.id)
+                    onClose()
+                  }
+                }}
+                className="border border-red-200 text-red-600 text-sm font-medium px-4 py-2 rounded-lg hover:bg-red-50 transition-colors"
+              >
+                Slett
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

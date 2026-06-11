@@ -22,30 +22,37 @@ function CostField({ label, unit, value, onChange, type = 'number', placeholder 
   )
 }
 
-export default function AddVehicleModal({ onClose, onAdd }) {
-  const [reg, setReg] = useState('')
-  const [model, setModel] = useState('')
-  const [desc, setDesc] = useState('')
+function numToStr(value) {
+  return value != null ? String(value) : ''
+}
 
-  const [leasing, setLeasing] = useState('')
-  const [insurance, setInsurance] = useState('')
-  const [service, setService] = useState('')
-  const [tires, setTires] = useState('')
-  const [damage, setDamage] = useState('')
-  const [parking, setParking] = useState('')
-  const [leasingStart, setLeasingStart] = useState('')
-  const [euControl, setEuControl] = useState('')
-  const [budgetKm, setBudgetKm] = useState('')
+export default function AddVehicleModal({ vehicle, onClose, onSave }) {
+  const editing = !!vehicle
+  const costs = vehicle?.costs ?? {}
+
+  const [reg, setReg] = useState(vehicle?.reg ?? '')
+  const [model, setModel] = useState(vehicle?.model ?? '')
+  const [desc, setDesc] = useState(vehicle?.desc ?? '')
+
+  const [leasing, setLeasing] = useState(numToStr(costs.leasing))
+  const [insurance, setInsurance] = useState(numToStr(costs.insurance))
+  const [service, setService] = useState(numToStr(costs.service))
+  const [tires, setTires] = useState(numToStr(costs.tires))
+  const [damage, setDamage] = useState(numToStr(costs.damage))
+  const [parking, setParking] = useState(numToStr(costs.parking))
+  const [leasingStart, setLeasingStart] = useState(costs.leasingStart ?? '')
+  const [euControl, setEuControl] = useState(costs.euControl ?? '')
+  const [budgetKm, setBudgetKm] = useState(numToStr(costs.budgetKm))
 
   function handleSubmit(e) {
     e.preventDefault()
     if (!reg.trim() || !model.trim()) return
-    onAdd({
-      id: generateId(),
+    onSave({
+      id: vehicle?.id ?? generateId(),
       reg: reg.trim().toUpperCase(),
       model: model.trim(),
       desc: desc.trim(),
-      trips: [],
+      trips: vehicle?.trips ?? [],
       costs: {
         leasing: leasing ? parseFloat(leasing) : null,
         insurance: insurance ? parseFloat(insurance) : null,
@@ -65,7 +72,7 @@ export default function AddVehicleModal({ onClose, onAdd }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-5 border-b sticky top-0 bg-white">
-          <h2 className="text-lg font-semibold text-gray-800">Legg til bil</h2>
+          <h2 className="text-lg font-semibold text-gray-800">{editing ? 'Rediger bil' : 'Legg til bil'}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
         </div>
 
@@ -128,7 +135,7 @@ export default function AddVehicleModal({ onClose, onAdd }) {
               type="submit"
               className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg transition-colors"
             >
-              Legg til bil
+              {editing ? 'Lagre endringer' : 'Legg til bil'}
             </button>
           </div>
         </form>

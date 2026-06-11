@@ -10,6 +10,7 @@ import UserManagementModal from './components/UserManagementModal'
 export default function App() {
   const { currentUser, allUsers, ready, dbStatus, login, logout, createUser, deleteUser } = useAuth()
   const [showUserMgmt, setShowUserMgmt] = useState(false)
+  const [bannerDismissed, setBannerDismissed] = useState(false)
 
   const userId = currentUser?.userId || '__none__'
   const { departments, setDepartments, activeDeptId, setActiveDeptId, syncing } = useUserData(userId)
@@ -28,11 +29,9 @@ export default function App() {
   }
 
   function deleteDepartment(id) {
-    setDepartments(prev => {
-      const next = prev.filter(d => d.id !== id)
-      if (activeDeptId === id) setActiveDeptId(next[0]?.id || null)
-      return next
-    })
+    const next = departments.filter(d => d.id !== id)
+    setDepartments(next)
+    if (activeDeptId === id) setActiveDeptId(next[0]?.id || null)
   }
 
   function updateDepartment(updated) {
@@ -80,15 +79,29 @@ export default function App() {
         />
       )}
 
-      {!supabase && (
+      {!bannerDismissed && !supabase && (
         <div className="fixed bottom-4 right-4 bg-orange-600 text-white text-sm rounded-lg px-4 py-3 shadow-lg max-w-sm z-50">
-          <strong className="block mb-1">Supabase ikke konfigurert</strong>
+          <button
+            onClick={() => setBannerDismissed(true)}
+            className="absolute top-2 right-2 text-orange-200 hover:text-white leading-none"
+            title="Lukk"
+          >
+            ✕
+          </button>
+          <strong className="block mb-1 pr-5">Supabase ikke konfigurert</strong>
           VITE_SUPABASE_URL eller VITE_SUPABASE_ANON_KEY mangler i bygget. Sjekk GitHub Secrets og kjør GitHub Actions på nytt.
         </div>
       )}
-      {supabase && dbStatus === 'error' && (
+      {!bannerDismissed && supabase && dbStatus === 'error' && (
         <div className="fixed bottom-4 right-4 bg-red-600 text-white text-sm rounded-lg px-4 py-3 shadow-lg max-w-sm z-50">
-          <strong className="block mb-1">Databasetabeller mangler</strong>
+          <button
+            onClick={() => setBannerDismissed(true)}
+            className="absolute top-2 right-2 text-red-200 hover:text-white leading-none"
+            title="Lukk"
+          >
+            ✕
+          </button>
+          <strong className="block mb-1 pr-5">Databasetabeller mangler</strong>
           Kjør SQL-oppsettet for app_users i Supabase SQL Editor.
         </div>
       )}

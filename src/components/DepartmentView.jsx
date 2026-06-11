@@ -2,31 +2,53 @@ import { useState } from 'react'
 import Timeline from './Timeline'
 import AddVehicleModal from './AddVehicleModal'
 import AddTripModal from './AddTripModal'
+import EconomyPanel from './EconomyPanel'
 import { TRIP_TYPES } from '../utils/timeUtils'
 
 export default function DepartmentView({ department, onUpdateDepartment }) {
-  const [showAddVehicle, setShowAddVehicle] = useState(false)
-  const [tripTarget, setTripTarget] = useState(null)
+  // null = lukket, { vehicle: null } = ny bil, { vehicle } = rediger bil
+  const [vehicleModal, setVehicleModal] = useState(null)
+  // null = lukket, { vehicle, trip: null } = ny kjøring, { vehicle, trip } = rediger
+  const [tripModal, setTripModal] = useState(null)
+  const [showEconomy, setShowEconomy] = useState(true)
 
-  function addVehicle(vehicle) {
+  function saveVehicle(vehicle) {
+    const exists = department.vehicles.some(v => v.id === vehicle.id)
     onUpdateDepartment({
       ...department,
-      vehicles: [...department.vehicles, vehicle],
+      vehicles: exists
+        ? department.vehicles.map(v => (v.id === vehicle.id ? vehicle : v))
+        : [...department.vehicles, vehicle],
     })
   }
 
-  function deleteVehicle(vehicleId) {
+  function deleteVehicle(vehicle) {
+    if (!confirm(`Slett bilen "${vehicle.reg}" og alle kjøringene dens?`)) return
     onUpdateDepartment({
       ...department,
-      vehicles: department.vehicles.filter(v => v.id !== vehicleId),
+      vehicles: department.vehicles.filter(v => v.id !== vehicle.id),
     })
   }
 
-  function addTrip(vehicleId, trip) {
+  function saveTrip(vehicleId, trip) {
+    onUpdateDepartment({
+      ...department,
+      vehicles: department.vehicles.map(v => {
+        if (v.id !== vehicleId) return v
+        const exists = v.trips.some(t => t.id === trip.id)
+        return {
+          ...v,
+          trips: exists ? v.trips.map(t => (t.id === trip.id ? trip : t)) : [...v.trips, trip],
+        }
+      }),
+    })
+  }
+
+  function deleteTrip(vehicleId, tripId) {
     onUpdateDepartment({
       ...department,
       vehicles: department.vehicles.map(v =>
-        v.id === vehicleId ? { ...v, trips: [...v.trips, trip] } : v
+        v.id === vehicleId ? { ...v, trips: v.trips.filter(t => t.id !== tripId) } : v
       ),
     })
   }
@@ -55,7 +77,13 @@ export default function DepartmentView({ department, onUpdateDepartment }) {
             ))}
           </div>
           <button
-            onClick={() => setShowAddVehicle(true)}
+            onClick={() => setShowEconomy(s => !s)}
+            className="border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          >
+            {showEconomy ? 'Skjul økonomi' : 'Vis økonomi'}
+          </button>
+          <button
+            onClick={() => setVehicleModal({ vehicle: null })}
             className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
             + Legg til bil
@@ -65,22 +93,29 @@ export default function DepartmentView({ department, onUpdateDepartment }) {
 
       <Timeline
         vehicles={department.vehicles}
-        onAddTrip={vehicle => setTripTarget(vehicle)}
+        onAddTrip={vehicle => setTripModal({ vehicle, trip: null })}
+        onEditTrip={(vehicle, trip) => setTripModal({ vehicle, trip })}
+        onEditVehicle={vehicle => setVehicleModal({ vehicle })}
         onDeleteVehicle={deleteVehicle}
       />
 
-      {showAddVehicle && (
+      {showEconomy && <EconomyPanel department={department} />}
+
+      {vehicleModal && (
         <AddVehicleModal
-          onClose={() => setShowAddVehicle(false)}
-          onAdd={addVehicle}
+          vehicle={vehicleModal.vehicle}
+          onClose={() => setVehicleModal(null)}
+          onSave={saveVehicle}
         />
       )}
 
-      {tripTarget && (
+      {tripModal && (
         <AddTripModal
-          vehicle={tripTarget}
-          onClose={() => setTripTarget(null)}
-          onAdd={trip => { addTrip(tripTarget.id, trip); setTripTarget(null) }}
+          vehicle={tripModal.vehicle}
+          trip={tripModal.trip}
+          onClose={() => setTripModal(null)}
+          onSave={trip => { saveTrip(tripModal.vehicle.id, trip); setTripModal(null) }}
+          onDelete={tripId => deleteTrip(tripModal.vehicle.id, tripId)}
         />
       )}
     </div>

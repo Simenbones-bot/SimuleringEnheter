@@ -36,7 +36,12 @@ export default function Sidebar({ departments, activeDeptId, currentUser, syncin
           >
             <span className="text-sm font-medium truncate">{dept.name}</span>
             <button
-              onClick={e => { e.stopPropagation(); onDelete(dept.id) }}
+              onClick={e => {
+                e.stopPropagation()
+                if (confirm(`Slett avdelingen "${dept.name}"? Alle biler og kjøringer i avdelingen slettes.`)) {
+                  onDelete(dept.id)
+                }
+              }}
               className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-400 ml-2 text-xs leading-none transition-opacity"
               title="Slett avdeling"
             >
